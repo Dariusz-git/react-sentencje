@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link, Route, Routes } from "react-router";
 import Formularz from "./Formularz.jsx";
 import ListaSentencji from "./ListaSentencji.jsx";
-
 import SentencjaChwili from "./SentencjaChwili.jsx";
 function App() {
   const [lista, setLista] = useState([]);
@@ -27,13 +27,22 @@ function App() {
   return (
     <main>
       <h1>Sentencje</h1>
-      <SentencjaChwili lista={lista} />
-      <Formularz onDodaj={dodaj} />
+      <nav>
+        <Link to="/">Sentencje</Link>
+        <Link to="/dodaj">Dodaj</Link>
+        <Link to="/chwila">Sentencja chwili</Link>
+      </nav>
       {status === "wczytywanie" && <p>Wczytywanie…</p>}
       {status === "blad" && (
         <p className="blad">Nie udało się wczytać sentencji.</p>
       )}
-      {status === "gotowe" && <ListaSentencji lista={lista} />}
+      {status === "gotowe" && (
+        <Routes>
+          <Route path="/" element={<ListaSentencji lista={lista} />} />
+          <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
+          <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
+        </Routes>
+      )}
     </main>
   );
 }
