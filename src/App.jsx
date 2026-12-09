@@ -4,24 +4,37 @@ import Formularz from "./Formularz.jsx";
 import ListaSentencji from "./ListaSentencji.jsx";
 import SentencjaChwili from "./SentencjaChwili.jsx";
 import { MotywContext } from "./MotywContext.js";
+import { Szczegoly } from "./Szczegoly.jsx";
 function App() {
   const [lista, setLista] = useState([]);
   const [status, setStatus] = useState("wczytywanie");
 
   const [motyw, setMotyw] = useState("jasny");
   useEffect(() => {
+    let ignoruj = false;
     async function wczytaj() {
       try {
-        const odpowiedz = await fetch("/sentencje.json");
-        const dane = await odpowiedz.json();
-        setLista(dane);
-        setStatus("gotowe");
+        const odpowiedz = await fetch("/api/sentencje");
+        const teksty = await odpowiedz.json();
+        const dane = teksty.map((tekst, numer) => ({
+          id: numer,
+          tekst: tekst,
+        }));
+        if (!ignoruj) {
+          setLista(dane);
+          setStatus("gotowe");
+        }
       } catch (blad) {
         console.error(blad);
-        setStatus("blad");
+        if (!ignoruj) {
+          setStatus("blad");
+        }
       }
     }
     wczytaj();
+    return () => {
+      ignoruj = true;
+    };
   }, []);
 
   function zmienMotyw() {
@@ -44,13 +57,19 @@ function App() {
       {status === "blad" && (
         <p className="blad">Nie udało się wczytać sentencji.</p>
       )}
-      {status === "gotowe" && (
-        <Routes>
-          <Route path="/" element={<ListaSentencji lista={lista} />} />
-          <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
-          <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
-        </Routes>
-      )}
+      <MotywContext value={motyw}>
+        {status === "gotowe" && (
+          <Routes>
+            <Route path="/" element={<ListaSentencji lista={lista} />} />
+            <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
+            <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
+            <Route
+              path="/sentencja/:id"
+              element={<Szczegoly lista={lista} />}
+            />
+          </Routes>
+        )}
+      </MotywContext>
     </main>
   );
 }
